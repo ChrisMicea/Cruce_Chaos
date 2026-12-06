@@ -122,4 +122,4 @@ InitTestScene*.unity*
 !/PlayConsole/**/*.csproj
 !/PlayConsole/**/*.sln
 
-
+*.agents
