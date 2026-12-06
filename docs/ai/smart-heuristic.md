@@ -3,7 +3,7 @@
 **Class:** `CruceChaos.Core.Players.AI.SmartHeuristic.SmartHeuristicController`
 **Memory:** high (card counter — consults ALL cards played this round via
 `ITrickContext.History`; see section D and `smart-heuristic-partA-design.md`)
-**Status:** spec — doc written, not yet implemented
+**Status:** implemented — matches this doc
 
 ## Measured performance
 
@@ -32,15 +32,26 @@ seat's `CapturedPoints` strictly exceeds the opponent's, **ties** when equal.
 
 | Smart seat          | Smart wins | Greedy wins | Ties | Smart avg pts | Greedy avg pts |
 | ------------------- | ---------- | ----------- | ---- | ------------- | -------------- |
-| Second player       | _TBD_      | _TBD_       | _TBD_| _TBD_         | _TBD_          |
-| First player (lead) | _TBD_      | _TBD_       | _TBD_| _TBD_         | _TBD_          |
+| Second player       | 32         | 15          | 3    | 65            | 55             |
+| First player (lead) | 33         | 16          | 1    | 68            | 52             |
 
 ### vs. the first-legal baseline (50 seeds)
 
 | Smart seat          | Smart wins | Baseline wins | Ties | Smart avg pts | Baseline avg pts |
 | ------------------- | ---------- | ------------- | ---- | ------------- | ---------------- |
-| Second player       | _TBD_      | _TBD_         | _TBD_| _TBD_         | _TBD_            |
-| First player (lead) | _TBD_      | _TBD_         | _TBD_| _TBD_         | _TBD_            |
+| Second player       | 40         | 10            | 0    | 83            | 37               |
+| First player (lead) | 40         | 10            | 0    | 82            | 38               |
+
+> Produced by `dotnet run --project PlayConsole -- --benchmark s g` and
+> `--benchmark s f` (default `--mode 1v1`, 50 seeds, must-raise off), with the
+> F bidding constants at their spec defaults (`TrumpLengthValue = 18`,
+> `GuardedHonorPercent = 85`, `SafetyMargin = 1`, `MarriageTrumpValue = 40`,
+> `MarriageSideValue = 20`, non-trump marriage 50% discount) — **no retuning was
+> needed**. Smart beats greedy convincingly as both leader (33–16) and
+> non-leader (32–15), averaging more points in each role, and dominates the
+> baseline at least as hard as greedy does (40–10 in both roles, vs greedy's
+> 30–19 / 40–10). The 120-point checksum held across all 100 rounds in each
+> matchup.
 
 > Target: beat greedy convincingly as both leader and non-leader, and dominate
 > the baseline at least as hard as greedy does. The checksum must hold across

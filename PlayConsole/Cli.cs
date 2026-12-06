@@ -6,6 +6,7 @@ using CruceChaos.Core.Game;
 using CruceChaos.Core.Players;
 using CruceChaos.Core.Players.AI;
 using CruceChaos.Core.Players.AI.GreedyHeuristic;
+using CruceChaos.Core.Players.AI.SmartHeuristic;
 using CruceChaos.Core.Rules;
 
 namespace CruceChaos.PlayConsole
@@ -15,7 +16,8 @@ namespace CruceChaos.PlayConsole
     {
         Human,
         GreedyAi,
-        FirstLegalAi
+        FirstLegalAi,
+        SmartAi
     }
 
     /// <summary>
@@ -43,16 +45,25 @@ namespace CruceChaos.PlayConsole
             {
                 string name = names[i];
                 players[i] = new Player(name);
-                controllers[i] = Seats[i] switch
-                {
-                    SeatKind.Human => new HumanConsoleController(name),
-                    SeatKind.FirstLegalAi => new FirstLegalMoveController(),
-                    _ => (IPlayerController)new GreedyHeuristicController(),
-                };
+                controllers[i] = ControllerFor(Seats[i], name);
             }
 
             return (players, controllers);
         }
+
+        /// <summary>
+        /// Build a fresh controller for a seat kind. Shared by <see cref="BuildSeats"/>
+        /// and the <c>--benchmark</c> harness so both paths instantiate engines
+        /// the same way. (A human seat has no meaning in a headless benchmark; the
+        /// benchmark only ever passes AI kinds.)
+        /// </summary>
+        public static IPlayerController ControllerFor(SeatKind kind, string name) => kind switch
+        {
+            SeatKind.Human => new HumanConsoleController(name),
+            SeatKind.FirstLegalAi => new FirstLegalMoveController(),
+            SeatKind.SmartAi => new SmartHeuristicController(),
+            _ => (IPlayerController)new GreedyHeuristicController(),
+        };
 
         public bool AnyHuman => Seats.Any(s => s == SeatKind.Human);
     }
@@ -92,9 +103,9 @@ namespace CruceChaos.PlayConsole
         /// Flags:
         ///   --mode  1v1 | 2v2 | 2v2draft | 1v1v1 | ffa4   (default 1v1)
         ///   --seed  &lt;int&gt;                              (default 42)
-        ///   --seats h,g,g,...   per-seat kind: h=human, g=greedy, f=firstlegal
-        ///                        (length must match the mode's player count;
-        ///                         default: all greedy)
+        ///   --seats h,g,g,...   per-seat kind: h=human, g=greedy, f=firstlegal,
+        ///                        s=smart (length must match the mode's player
+        ///                        count; default: all greedy)
         ///   --raise             enable the must-raise optional rule
         ///   --round             play one detailed round instead of a full match
         /// </summary>
@@ -135,15 +146,22 @@ namespace CruceChaos.PlayConsole
                     $"--seats expects {count} entries for this mode, got {parts.Length}.");
             }
 
-            return parts.Select(p => p.Trim().ToLowerInvariant() switch
-            {
-                "h" or "human" => SeatKind.Human,
-                "g" or "greedy" => SeatKind.GreedyAi,
-                "f" or "first" or "firstlegal" => SeatKind.FirstLegalAi,
-                var other => throw new ArgumentException(
-                    $"Unknown seat kind '{other}'. Use h (human), g (greedy), or f (firstlegal)."),
-            }).ToArray();
+            return parts.Select(p => ParseSeatToken(p)).ToArray();
         }
+
+        /// <summary>
+        /// Resolve a single seat token (as used by <c>--seats</c> and by the
+        /// <c>--benchmark</c> engine arguments) to a <see cref="SeatKind"/>.
+        /// </summary>
+        public static SeatKind ParseSeatToken(string token) => token.Trim().ToLowerInvariant() switch
+        {
+            "h" or "human" => SeatKind.Human,
+            "g" or "greedy" => SeatKind.GreedyAi,
+            "f" or "first" or "firstlegal" => SeatKind.FirstLegalAi,
+            "s" or "smart" => SeatKind.SmartAi,
+            var other => throw new ArgumentException(
+                $"Unknown seat kind '{other}'. Use h (human), g (greedy), f (firstlegal), or s (smart)."),
+        };
 
         // ---- interactive menu ---------------------------------------------
 
@@ -310,17 +328,24 @@ Run with flags for a scriptable, headless game:
 
   --mode   1v1 | 2v2 | 2v2draft | 1v1v1 | ffa4   (default 1v1)
   --seed   <int>                                 (default 42)
-  --seats  <csv>   per-seat kind: h=human, g=greedy, f=firstlegal
+  --seats  <csv>   per-seat kind: h=human, g=greedy, f=firstlegal, s=smart
                    one entry per seat for the mode; default all greedy
   --raise          enable the optional must-raise rule
   --round          play one detailed round instead of a full match
   --menu, -m       force the interactive menu
   --help, -h       show this help
 
+  --benchmark <engineA> <engineB> [--mode 1v1] [--seeds 50] [--raise]
+                   AI-vs-AI seed sweep (single rounds); prints two Markdown
+                   tables. Engines are seat tokens (s, g, f). Runs BEFORE the
+                   normal flags above.
+
 Examples:
   dotnet run --project PlayConsole
   dotnet run --project PlayConsole -- --mode 2v2 --seats h,g,g,g
-  dotnet run --project PlayConsole -- --mode ffa4 --seed 7 --seats g,g,g,g --round");
+  dotnet run --project PlayConsole -- --mode ffa4 --seed 7 --seats g,g,g,g --round
+  dotnet run --project PlayConsole -- --benchmark s g
+  dotnet run --project PlayConsole -- --benchmark s f --seeds 50");
         }
     }
 }

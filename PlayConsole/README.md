@@ -48,7 +48,7 @@ or single round.
 | --------------- | ------------------------------------------------ | ----------- |
 | `--mode`        | `1v1` \| `2v2` \| `2v2draft` \| `1v1v1` \| `ffa4`| `1v1`       |
 | `--seed`        | integer                                          | `42`        |
-| `--seats`       | CSV, one per seat: `h`=human, `g`=greedy, `f`=firstlegal | all greedy |
+| `--seats`       | CSV, one per seat: `h`=human, `g`=greedy, `f`=firstlegal, `s`=smart | all greedy |
 | `--raise`       | (flag) enable the optional must-raise rule       | off         |
 | `--round`       | (flag) one detailed round instead of a full match| full match  |
 | `--menu`, `-m`  | force the interactive menu                       | —           |
@@ -56,6 +56,35 @@ or single round.
 
 `--seats` must have one entry per seat for the chosen mode (2 for `1v1`, 3 for
 `1v1v1`, 4 for the rest). A bad value prints a clean `Setup error` and exits `1`.
+
+### AI-vs-AI benchmark (`--benchmark`)
+
+A headless seed-sweep subcommand that measures one AI engine against another
+over a fixed set of seeds and prints two Markdown tables (one row per seat role).
+It is recognised **before** the normal flag path, so it bypasses the single
+match/round flow.
+
+```bash
+dotnet run --project PlayConsole -- --benchmark <engineA> <engineB> \
+    [--mode 1v1] [--seeds 50] [--raise]
+```
+
+- `<engineA>` / `<engineB>` are seat tokens: `s`=smart, `g`=greedy, `f`=firstlegal.
+- It drives **single `RoundEngine` rounds** (not matches, which expose no
+  per-round result). For each of `--seeds` seeds (default 50) it plays both seat
+  orders (engine A in seat 0, then in seat 1), so the opening leader is fixed per
+  role — 50 seeds × 2 orders = 100 rounds.
+- Each round's **120-point checksum** is verified (`CapturedPoints` must sum to
+  120); a failure aborts with a non-zero exit code.
+- Wins/ties/avg points are tallied per seat role (seat 0 = first/lead, seat 1 =
+  second), reading each seat's points through `RoundResult.UnitOf`.
+- `--mode` currently supports `1v1` only (the Smart-heuristic benchmark is 1v1).
+
+```bash
+# Smart vs greedy, and Smart vs the first-legal baseline (default 50 seeds):
+dotnet run --project PlayConsole -- --benchmark s g
+dotnet run --project PlayConsole -- --benchmark s f --seeds 50
+```
 
 ## Examples
 
@@ -111,7 +140,8 @@ all read the resulting `MatchConfig`.
 
 | File                        | Responsibility                                             |
 | --------------------------- | ---------------------------------------------------------- |
-| `Program.cs`                | Entry point; resolves config, runs a match or single round.|
+| `Program.cs`                | Entry point; resolves config, runs a match, round, or benchmark.|
 | `Cli.cs`                    | Flag parsing **and** the interactive menu → one `RunConfig`.|
+| `Benchmark.cs`              | `--benchmark` seed-sweep harness (AI-vs-AI, Markdown tables).|
 | `HumanConsoleController.cs` | `IPlayerController` driven by a human at the terminal.     |
 | `PlayConsole.csproj`        | Project file; links the shared `Core` sources.             |

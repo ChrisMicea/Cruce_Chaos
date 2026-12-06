@@ -21,6 +21,25 @@ namespace CruceChaos.PlayConsole
     {
         private static void Main(string[] args)
         {
+            // The --benchmark subcommand is a headless seed sweep (Part C). It is
+            // dispatched BEFORE the normal flag path so it bypasses the single
+            // match/round flow entirely.
+            if (Array.Exists(args, a => string.Equals(a, "--benchmark", StringComparison.OrdinalIgnoreCase)))
+            {
+                try
+                {
+                    Environment.ExitCode = Benchmark.Run(args);
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.Error.WriteLine($"Benchmark error: {ex.Message}");
+                    Console.Error.WriteLine("Run with --help for usage.");
+                    Environment.ExitCode = 1;
+                }
+
+                return;
+            }
+
             RunConfig run;
             try
             {

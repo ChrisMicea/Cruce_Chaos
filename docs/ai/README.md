@@ -46,7 +46,7 @@ bothers to look.
 | ------------------------------------------ | ------------------------------------------ | ----------- | ------- |
 | First legal move (baseline)                | [first-legal-move.md](first-legal-move.md) | none        | done    |
 | Greedy heuristic                           | [greedy-heuristic.md](greedy-heuristic.md) | low (unused)| done    |
-| Smart heuristic (card counter)             | [smart-heuristic.md](smart-heuristic.md)   | high        | spec    |
+| Smart heuristic (card counter)             | [smart-heuristic.md](smart-heuristic.md)   | high        | done    |
 
 (Add a row per new engine. "Status": `spec` = doc written, not yet implemented;
 `done` = implemented and matches its doc.)
