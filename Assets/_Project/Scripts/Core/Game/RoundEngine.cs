@@ -62,6 +62,14 @@ namespace CruceChaos.Core.Game
         private readonly int _startingBidderSeat;
 
         /// <summary>
+        /// Completed-trick history for this round (card-counter plumbing, Part A;
+        /// see docs/ai/smart-heuristic-partA-design.md). Per-round scoped because
+        /// the engine instance is per round. Folded after each resolved trick and
+        /// injected into the next trick's context.
+        /// </summary>
+        private readonly RoundHistory _history = new RoundHistory();
+
+        /// <summary>
         /// Creates the engine for one round.
         /// </summary>
         /// <param name="players">The match-level players, one per seat; length must equal config.PlayerCount.</param>
@@ -280,6 +288,11 @@ namespace CruceChaos.Core.Game
 
                 Trick trick = PlayOneTrick();
                 ResolveTrick(trick);
+                // Fold the just-finished trick into the round history AFTER
+                // resolve, so it becomes visible only to subsequent tricks (the
+                // "completed tricks" semantics; Part A). Order vs DrawFromPile is
+                // irrelevant since drawing does not touch history.
+                _history.AddCompletedTrick(trick.Plays);
                 DrawFromPile();
             }
         }
@@ -303,6 +316,10 @@ namespace CruceChaos.Core.Game
             trick.SetTrump(_trump);  // trump was declared before play; fixed all round
             // Draw-pile size is fixed for the duration of a trick.
             trick.SetDrawPileCount(_deck.Count);
+            // Expose all tricks completed BEFORE this one (card-counter tier).
+            // The current trick's own plays accumulate in trick.Plays and are
+            // NOT double-counted here.
+            trick.SetHistory(_history);
 
             for (int i = 0; i < _playerCount; i++)
             {

@@ -198,6 +198,13 @@ namespace CruceChaos.Unity
         private int                 _trickCount;
         private bool                _firstPlayOfRound;
 
+        // Completed-trick history for the current round (card-counter plumbing,
+        // Part A; see docs/ai/smart-heuristic-partA-design.md). Reset per round
+        // in StartRound, folded after each ResolveTrick, injected before plays —
+        // mirroring RoundEngine exactly so the AI never diverges between the
+        // headless benchmark and the real game.
+        private RoundHistory        _history;
+
         // Bidding state
         private int?  _winningBid;
         private int   _bidWinnerSeat; // seat index of the bid winner (0..N-1)
@@ -331,6 +338,9 @@ namespace CruceChaos.Unity
             _winningBid     = null;
             _bidWinnerSeat  = 0;
             _firstPlayOfRound = true;
+            // Fresh per-round history, matching RoundEngine building a new engine
+            // (and thus a fresh RoundHistory) each round.
+            _history        = new RoundHistory();
 
             // Select the first human who will participate in the bidding cycle.
             // On the initial round their hand can render immediately. On later
@@ -925,6 +935,9 @@ namespace CruceChaos.Unity
             _currentTrick = new Trick();
             _currentTrick.SetTrump(_trump);
             _currentTrick.SetDrawPileCount(_deck.Count);
+            // Expose all tricks completed BEFORE this one (card-counter tier);
+            // the current trick's own plays stay in _currentTrick.Plays.
+            _currentTrick.SetHistory(_history);
             _trickAreaView?.ClearTrick();
 
             _gameLogger?.LogTrickStart(_trickCount, SeatName(_leaderIndex));
@@ -955,6 +968,10 @@ namespace CruceChaos.Unity
 
             yield return new WaitForSeconds(_trickResolvePause);
             float trickSoundLen = ResolveTrick();
+            // Fold the just-finished trick into the round history immediately
+            // after resolve, before the next trick overwrites _currentTrick.
+            // Mirrors RoundEngine's fold-after-resolve (Part A).
+            _history.AddCompletedTrick(_currentTrick.Plays);
 
             // Wait for the trick win/lose sting to finish before drawing, so the
             // draw sound doesn't overlap it (1v1 draw-pile flow). Keep the
