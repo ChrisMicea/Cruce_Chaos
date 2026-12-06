@@ -1372,7 +1372,7 @@ MonoBehaviour:
   _bidButton: {fileID: 1670112027}
   _passButton: {fileID: 716060136}
   _bidButtonLabel: {fileID: 1787396521}
-  _sound: {fileID: 0}
+  _sound: {fileID: 292598462}
 --- !u!114 &300339942
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1960,22 +1960,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 354448341}
   m_CullTransparentMesh: 1
---- !u!114 &987654321098765
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 354448341}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a5419f653c04a40988ac72e4e496523, type: 3}
-  m_Name: ''
-  m_EditorClassIdentifier: CruceChaos.Unity::CruceChaos.Unity.PassDevicePanel
-  _heading: {fileID: 83255511}
-  _subtitle: {fileID: 12152477}
-  _yesButton: {fileID: 425788620}
-  _whoIsNextLabel: {fileID: 1666642511}
 --- !u!1 &419663726
 GameObject:
   m_ObjectHideFlags: 0
@@ -7020,7 +7004,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Pass to:"
+  m_text: 'Pass to:'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8444,6 +8428,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2075217532}
   m_CullTransparentMesh: 1
+--- !u!114 &987654321098765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354448341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a5419f653c04a40988ac72e4e496523, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CruceChaos.Unity::CruceChaos.Unity.PassDevicePanel
+  _heading: {fileID: 83255511}
+  _subtitle: {fileID: 12152477}
+  _yesButton: {fileID: 425788620}
+  _whoIsNextLabel: {fileID: 1666642511}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
