@@ -50,6 +50,15 @@ namespace CruceChaos.Core.Game
         /// still in effect (pile &gt; 0).
         /// </summary>
         int DrawPileCount { get; }
+
+        /// <summary>
+        /// All cards played in COMPLETED tricks this round (public info; the
+        /// high-memory card-counter tier). Completed tricks only: the current
+        /// trick's plays stay in <see cref="Plays"/> and are NOT included here,
+        /// so a controller must not expect the in-progress trick in History.
+        /// Empty on trick one.
+        /// </summary>
+        IRoundHistory History { get; }
     }
 
     /// <summary>
@@ -87,6 +96,17 @@ namespace CruceChaos.Core.Game
 
         /// <summary>Sets the draw-pile count the controllers will see for this trick.</summary>
         public void SetDrawPileCount(int count) => DrawPileCount = count;
+
+        /// <summary>
+        /// Completed-trick history for the round, as seen by controllers. Set
+        /// once per trick by the driver via <see cref="SetHistory"/>; defaults to
+        /// the empty singleton so a trick never wired for history returns a safe,
+        /// non-null, empty record.
+        /// </summary>
+        public IRoundHistory History { get; private set; } = EmptyRoundHistory.Instance;
+
+        /// <summary>Sets the completed-trick history the controllers will see for this trick.</summary>
+        public void SetHistory(IRoundHistory history) => History = history ?? EmptyRoundHistory.Instance;
 
         /// <summary>Records a participant's play into the trick.</summary>
         public void Add(RoundParticipant participant, Card card)

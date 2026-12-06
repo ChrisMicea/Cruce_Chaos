@@ -22,7 +22,7 @@ exposes **only public information**, so no AI can cheat structurally:
 | Its own hand (`self`)                    | Opponents' current hands      |
 | The current trick in progress            | Contents/order of draw pile   |
 | The trump suit                           |                               |
-| Completed tricks this round (who won)    |                               |
+| Completed tricks this round (every card played, and who played/won it) |     |
 | Each participant's captured-points tally |                               |
 
 ### Memory as a graded capability
@@ -46,6 +46,7 @@ bothers to look.
 | ------------------------------------------ | ------------------------------------------ | ----------- | ------- |
 | First legal move (baseline)                | [first-legal-move.md](first-legal-move.md) | none        | done    |
 | Greedy heuristic                           | [greedy-heuristic.md](greedy-heuristic.md) | low (unused)| done    |
+| Smart heuristic (card counter)             | [smart-heuristic.md](smart-heuristic.md)   | high        | done    |
 
 (Add a row per new engine. "Status": `spec` = doc written, not yet implemented;
 `done` = implemented and matches its doc.)
