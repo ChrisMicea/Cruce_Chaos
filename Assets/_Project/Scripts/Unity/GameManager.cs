@@ -8,7 +8,7 @@ using CruceChaos.Core.Cards;
 using CruceChaos.Core.Game;
 using CruceChaos.Core.Game.Scoring;
 using CruceChaos.Core.Players;
-using CruceChaos.Core.Players.AI.GreedyHeuristic;
+using CruceChaos.Core.Players.AI.SmartHeuristic;
 using CruceChaos.Core.Rules;
 
 namespace CruceChaos.Unity
@@ -271,7 +271,10 @@ namespace CruceChaos.Unity
                 _players[seat]     = new Player(SeatName(seat));
                 _controllers[seat] = _humanSeats[seat]
                     ? (IPlayerController)_humanController
-                    : new GreedyHeuristicController();
+                    // AI seats use the Smart (card-counter) controller. A
+                    // difficulty picker may later let the player choose Greedy
+                    // vs Smart; for now every AI seat is Smart.
+                    : new SmartHeuristicController();
             }
 
             // The menu-set hotseat choice has now been consumed; reset the static
